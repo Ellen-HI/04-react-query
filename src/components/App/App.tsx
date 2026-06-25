@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import styles from "./App.module.css";
 import SearchBar from "../SearchBar/SearchBar";
-import { Toaster } from "react-hot-toast";
+import toast, { Toaster } from "react-hot-toast";
 import type { Movie } from "../../types/movie";
 import { fetchMovies } from "../../services/movieService";
 import MovieGrid from "../MovieGrid/MovieGrid";
@@ -20,7 +20,11 @@ function App() {
     enabled: query !== "",
     placeholderData: keepPreviousData,
   });
-  console.log(data);
+  useEffect(() => {
+    if (isSuccess && data.results.length === 0) {
+      toast.error("No movies found for your request.");
+    }
+  }, [isSuccess, data]);
 
   const totalPages = data?.total_pages ?? 0;
   const handleSearch = (newQuery: string) => {
